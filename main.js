@@ -19,28 +19,5 @@ if(fer&&util){t="Hoje é feriado";u="Confirme o horário no WhatsApp"}else if(ab
 st.textContent=t;s2.textContent=u;st.classList.toggle("aberta",ab);
 $("#rd").textContent=(ab?(h<11?"Round 1 em andamento. ":"Round 2 em andamento. "):"")+"De segunda a sexta. Sábado e domingo não abre."}
 hora();setInterval(hora,30000);
-
-// uppercut: segurar carrega (vai e volta), soltar lança a seta
-const T=$("#torre"),B=$("#carga"),S=$("#uppercut"),N=$("#num"),R=$("#res"),P=$("#pedido");
-const BASE=.12,CICLO=950;let modo="parado",t0=0,c=0,h=BASE,v=0,alvo=BASE,ult=null,melhor=0,raf=0,antes=0;
-const aula=()=>$(".chips input:checked").value;
-const pinta=(sq=0)=>{T.style.setProperty("--h",h.toFixed(4));T.style.setProperty("--sq",sq.toFixed(3));B.style.setProperty("--c",modo=="carga"?c:0)};
-function pedido(){const a=aula();P.firstElementChild.textContent="Marcar uma aula de "+a;link(P,ult===null?`Olá! Quero marcar uma aula de ${a} no CT Fight Up.`:`Olá! Meu uppercut no site subiu ${ult} de 100. Agora quero marcar uma aula de ${a} no CT Fight Up.`)}
-function quadro(t){const dt=Math.min(.032,(t-antes)/1000||.016);antes=t;
-if(modo=="carga"){const f=((t-t0)/CICLO)%2;c=Math.max(0,f<1?f:2-f);h=BASE-.1*c;N.textContent=Math.round(c*100);pinta(c+Math.sin(t/18)*.05*c)}
-else if(modo=="voo"){v+=((alvo-h)*190-v*(h>alvo?16:13))*dt;h+=v*dt;const teto=1;if(h>teto){h=teto;v=-Math.abs(v)*.22}if(h<.02){h=.02;v=0}
-N.textContent=Math.min(ult,Math.max(0,Math.round(h*100)));if(ult==100&&h>.97)S.classList.add("max");
-if(Math.abs(v)<.004&&Math.abs(alvo-h)<.002){h=alvo;modo="parado";N.textContent=ult;pinta();return}pinta(Math.max(0,-v*.05))}
-else return;raf=requestAnimationFrame(quadro)}
-function carrega(){if(modo=="carga")return;cancelAnimationFrame(raf);S.classList.remove("max");modo="carga";c=0;B.classList.add("on");B.lastElementChild.textContent="Agora solte!";t0=antes=performance.now();raf=requestAnimationFrame(quadro)}
-function solta(cancelou){if(modo!="carga")return;cancelAnimationFrame(raf);B.classList.remove("on");B.lastElementChild.textContent="Segure e solte";
-if(cancelou&&c<.25){modo="parado";h=BASE;N.textContent=ult??0;pinta();return}
-ult=Math.max(3,Math.round(c*100));if(ult>=96)ult=100;melhor=Math.max(melhor,ult);
-const f=ult<40?"Só aqueceu. Segure mais.":ult<75?"Subiu bem.":ult<100?"Quase no topo!":"Lá em cima!";
-R.textContent=`${f} ${ult==100?"":"Seu melhor: "+melhor+"."}`.trim();pedido();alvo=ult/100;v=0;
-if(calmo){h=alvo;modo="parado";N.textContent=ult;S.classList.toggle("max",ult==100);pinta();return}
-modo="voo";antes=performance.now();raf=requestAnimationFrame(quadro)}
-for(const e of[B,T]){e.addEventListener("pointerdown",x=>{if(x.button)return;if(e==T&&x.pointerType!="mouse")return;try{e.setPointerCapture(x.pointerId)}catch{}carrega()});e.addEventListener("pointerup",()=>solta());e.addEventListener("pointercancel",()=>solta(true));e.addEventListener("contextmenu",x=>x.preventDefault())}
-B.addEventListener("keydown",e=>{if(e.key==" "||e.key=="Enter"){e.preventDefault();if(!e.repeat)carrega()}});B.addEventListener("keyup",e=>{if(e.key==" "||e.key=="Enter"){e.preventDefault();solta()}});
-B.addEventListener("blur",()=>solta(true));
-$$(".chips input").forEach(i=>i.addEventListener("change",pedido));pedido();pinta();
+/* barra do topo: logo pequena depois da logo grande e menu de tela cheia no celular */
+;(()=>{const b=document.querySelector(".bx"),h=b.querySelector(".bx__h"),m=document.getElementById("bx-menu"),t=document.querySelector(".topo"),a=v=>{m.hidden=!v;h.setAttribute("aria-expanded",v);h.setAttribute("aria-label",v?"Fechar menu":"Abrir menu");document.body.style.overflow=v?"hidden":"";r()},r=()=>b.classList.toggle("on",!m.hidden||scrollY>t.offsetHeight*.6);h.addEventListener("click",()=>a(m.hidden));m.querySelectorAll("a").forEach(x=>x.addEventListener("click",()=>a(false)));addEventListener("keydown",e=>{if(e.key=="Escape"&&!m.hidden){a(false);h.focus()}});matchMedia("(min-width:901px)").addEventListener("change",e=>{if(e.matches&&!m.hidden)a(false)});addEventListener("scroll",r,{passive:true});r()})();
